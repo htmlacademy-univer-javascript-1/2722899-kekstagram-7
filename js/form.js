@@ -102,7 +102,7 @@ function onCancelButtonClick(evt) {
 function onFormSubmit(evt) {
   evt.preventDefault();
 
-  if (!pristine.validate()) {
+  if (submitButton.disabled || !pristine.validate()) {
     return;
   }
 
