@@ -668,11 +668,27 @@ main {
   border: none;
 }
 
+.img-upload__field-wrapper + .img-upload__field-wrapper {
+  margin-top: 20px;
+}
+
+.img-upload__field-wrapper--invalid .text__hashtags,
+.img-upload__field-wrapper--invalid .text__description {
+  border: 2px solid #ff5252;
+  outline-color: #ff5252;
+}
+
+.img-upload__field-wrapper--error {
+  max-width: 450px;
+  margin: 6px auto 0;
+  color: #ff5252;
+  line-height: 1.4;
+}
+
 .text__hashtags {
   width: 450px;
 
   margin: 0 auto;
-  margin-bottom: 20px;
   padding: 5px 10px;
 
   font-family: "Open Sans", "Arial", sans-serif;
