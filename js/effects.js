@@ -1,3 +1,5 @@
+import { previewImage } from './upload.js';
+
 const EFFECTS = {
   none: null,
   chrome: { filter: 'grayscale', min: 0, max: 1, step: 0.1, unit: '' },
@@ -7,14 +9,14 @@ const EFFECTS = {
   heat: { filter: 'brightness', min: 1, max: 3, step: 0.1, unit: '' }
 };
 
-const previewImage = document.querySelector('.img-upload__preview img');
 const effectsList = document.querySelector('.effects__list');
 const noneEffectRadio = document.querySelector('#effect-none');
 const sliderContainer = document.querySelector('.img-upload__effect-level');
 const slider = document.querySelector('.effect-level__slider');
 const levelInput = document.querySelector('.effect-level__value');
 
-let currentEffect = 'none';
+const DEFAULT_EFFECT = 'none';
+let currentEffect = DEFAULT_EFFECT;
 
 noUiSlider.create(slider, {
   range: { min: 0, max: 1 },
@@ -27,7 +29,7 @@ noUiSlider.create(slider, {
   }
 });
 
-const applyEffect = () => {
+const onSliderUpdate = () => {
   const effect = EFFECTS[currentEffect];
 
   if (!effect) {
@@ -47,7 +49,7 @@ const setEffect = (name) => {
 
   if (!effect) {
     sliderContainer.classList.add('hidden');
-    applyEffect();
+    onSliderUpdate();
     return;
   }
 
@@ -60,21 +62,17 @@ const setEffect = (name) => {
   slider.noUiSlider.set(effect.max);
 };
 
-function onSliderUpdate() {
-  applyEffect();
-}
-
-function onEffectsListChange(evt) {
+const onEffectsListChange = (evt) => {
   if (evt.target.matches('input[name="effect"]')) {
     setEffect(evt.target.value);
   }
-}
+};
 
 export const resetEffects = () => {
   noneEffectRadio.checked = true;
-  setEffect('none');
+  setEffect(DEFAULT_EFFECT);
 };
 
 slider.noUiSlider.on('update', onSliderUpdate);
 effectsList.addEventListener('change', onEffectsListChange);
-setEffect('none');
+setEffect(DEFAULT_EFFECT);

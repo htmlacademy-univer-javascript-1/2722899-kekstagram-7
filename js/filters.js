@@ -19,29 +19,46 @@ const getRandomPhotos = (photos) => {
   return result;
 };
 
-const filterPhotos = (photos, filterId) => {
-  switch (filterId) {
-    case 'filter-random':
-      return getRandomPhotos(photos);
-    case 'filter-discussed':
-      return photos.slice().sort((a, b) => b.comments.length - a.comments.length);
-    default:
-      return photos;
-  }
-};
+export const initFilters = (render) => {
+  let photos;
+  let discussedPhotos;
+  let activeButton = filters.querySelector(`.${ACTIVE_CLASS}`);
+  let filterId = activeButton.id;
 
-export const initFilters = (photos, onFilterChange) => {
-  const updatePictures = debounce((filterId) => {
-    onFilterChange(filterPhotos(photos, filterId));
+  const getFilteredPhotos = () => {
+    switch (filterId) {
+      case 'filter-random':
+        return getRandomPhotos(photos);
+      case 'filter-discussed':
+        if (!discussedPhotos) {
+          discussedPhotos = photos.slice().sort((first, second) => second.comments.length - first.comments.length);
+        }
+        return discussedPhotos;
+      default:
+        return photos;
+    }
+  };
+
+  const updatePictures = debounce(() => {
+    filterId = activeButton.id;
+    if (photos) {
+      render(getFilteredPhotos());
+    }
   }, RENDER_DELAY);
 
-  buttons.forEach((button) => {
-    button.addEventListener('click', () => {
-      filters.querySelector(`.${ACTIVE_CLASS}`).classList.remove(ACTIVE_CLASS);
-      button.classList.add(ACTIVE_CLASS);
-      updatePictures(button.id);
-    });
-  });
+  const onFilterButtonClick = (evt) => {
+    activeButton.classList.remove(ACTIVE_CLASS);
+    activeButton = evt.currentTarget;
+    activeButton.classList.add(ACTIVE_CLASS);
+    updatePictures();
+  };
 
-  filters.classList.remove('img-filters--inactive');
+  buttons.forEach((button) => button.addEventListener('click', onFilterButtonClick));
+
+  return (data) => {
+    photos = data;
+    discussedPhotos = null;
+    render(getFilteredPhotos());
+    filters.classList.remove('img-filters--inactive');
+  };
 };
