@@ -1,63 +1,40 @@
 const successTemplate = document.querySelector('#success').content;
 const errorTemplate = document.querySelector('#error').content;
-const body = document.querySelector('body');
 
-let currentMessageElement = null;
-let currentOnCloseCallback = null;
+const showMessage = (template, title, buttonText) => {
+  const message = template.firstElementChild.cloneNode(true);
+  const button = message.querySelector('button');
 
-const closeMessage = () => {
-  if (currentMessageElement) {
-    currentMessageElement.remove();
-    currentMessageElement = null;
-    document.removeEventListener('keydown', onEscKeydown);
-    document.removeEventListener('click', onDocumentClick);
+  if (title) {
+    message.querySelector('h2').textContent = title;
+    button.textContent = buttonText;
+  }
 
-    if (currentOnCloseCallback) {
-      currentOnCloseCallback();
-      currentOnCloseCallback = null;
+  const closeMessage = () => {
+    message.remove();
+    document.removeEventListener('keydown', onEscKeydown, true);
+  };
+
+  function onEscKeydown(evt) {
+    if (evt.key === 'Escape') {
+      evt.preventDefault();
+      evt.stopPropagation();
+      closeMessage();
     }
   }
+
+  message.addEventListener('click', (evt) => {
+    if (evt.target === message || evt.target === button) {
+      closeMessage();
+    }
+  });
+  document.addEventListener('keydown', onEscKeydown, true);
+  document.body.append(message);
+  button.focus();
 };
 
-function onEscKeydown(evt) {
-  if (evt.key === 'Escape') {
-    evt.preventDefault();
-    closeMessage();
-  }
-}
+export const showSuccessMessage = () => showMessage(successTemplate);
 
-function onDocumentClick(evt) {
-  if (currentMessageElement && !currentMessageElement.contains(evt.target)) {
-    closeMessage();
-  }
-}
+export const showErrorMessage = () => showMessage(errorTemplate);
 
-export const showSuccessMessage = () => {
-  const message = successTemplate.cloneNode(true);
-  const successBlock = message.querySelector('.success');
-  const successButton = message.querySelector('.success__button');
-
-  currentMessageElement = successBlock;
-  currentOnCloseCallback = null;
-
-  body.appendChild(successBlock);
-
-  successButton.addEventListener('click', closeMessage);
-  document.addEventListener('keydown', onEscKeydown);
-  document.addEventListener('click', onDocumentClick);
-};
-
-export const showErrorMessage = (onClose) => {
-  const message = errorTemplate.cloneNode(true);
-  const errorBlock = message.querySelector('.error');
-  const errorButton = message.querySelector('.error__button');
-
-  currentMessageElement = errorBlock;
-  currentOnCloseCallback = onClose;
-
-  body.appendChild(errorBlock);
-
-  errorButton.addEventListener('click', closeMessage);
-  document.addEventListener('keydown', onEscKeydown);
-  document.addEventListener('click', onDocumentClick);
-};
+export const showLoadErrorMessage = () => showMessage(errorTemplate, 'Не удалось загрузить фотографии. Обновите страницу.', 'Закрыть');

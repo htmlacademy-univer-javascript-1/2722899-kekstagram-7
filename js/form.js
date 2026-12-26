@@ -11,6 +11,9 @@ const SENDING_TEXT = 'Отправка...';
 
 const form = document.querySelector('.img-upload__form');
 const fileInput = form.querySelector('.img-upload__input');
+const previewImage = form.querySelector('.img-upload__preview img');
+const effectPreviews = form.querySelectorAll('.effects__preview');
+const defaultImage = previewImage.getAttribute('src');
 const overlay = form.querySelector('.img-upload__overlay');
 const cancelButton = form.querySelector('.img-upload__cancel');
 const hashtagInput = form.querySelector('.text__hashtags');
@@ -56,9 +59,24 @@ const unblockSubmitButton = () => {
   submitButton.textContent = SUBMIT_TEXT;
 };
 
+let previewUrl = null;
+
+const setPreview = (file) => {
+  if (previewUrl) {
+    URL.revokeObjectURL(previewUrl);
+  }
+
+  previewUrl = file ? URL.createObjectURL(file) : null;
+  previewImage.src = previewUrl || defaultImage;
+  effectPreviews.forEach((preview) => {
+    preview.style.backgroundImage = previewUrl ? `url("${previewUrl}")` : '';
+  });
+};
+
 const resetFormState = () => {
   form.reset();
   fileInput.value = '';
+  setPreview();
   pristine.reset();
   resetScale();
   resetEffects();
@@ -91,6 +109,12 @@ function onTextFieldKeydown(evt) {
 }
 
 function onFileInputChange() {
+  const file = fileInput.files[0];
+  if (!file) {
+    return;
+  }
+
+  setPreview(file);
   openForm();
 }
 
@@ -102,7 +126,7 @@ function onCancelButtonClick(evt) {
 function onFormSubmit(evt) {
   evt.preventDefault();
 
-  if (!pristine.validate()) {
+  if (submitButton.disabled || !pristine.validate()) {
     return;
   }
 

@@ -17,5 +17,4 @@ export const sendData = (body) =>
     if (!response.ok) {
       throw new Error('Не удалось отправить данные');
     }
-    return response.json();
   });
