@@ -31,5 +31,6 @@ export const renderPictures = (photos, onPictureClick) => {
     fragment.appendChild(createPicture(photo, onPictureClick));
   });
 
+  picturesContainer.querySelectorAll('.picture').forEach((picture) => picture.remove());
   picturesContainer.appendChild(fragment);
 };

@@ -6,3 +6,12 @@ export const getRandomInteger = (min, max) => {
 
 export const getRandomElement = (array) =>
   array[getRandomInteger(0, array.length - 1)];
+
+export const debounce = (callback, delay) => {
+  let timeoutId;
+
+  return (...args) => {
+    clearTimeout(timeoutId);
+    timeoutId = setTimeout(() => callback(...args), delay);
+  };
+};
