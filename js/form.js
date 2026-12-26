@@ -1,5 +1,6 @@
 import { resetScale } from './scale.js';
 import { resetEffects } from './effects.js';
+import { setPreview } from './upload.js';
 import { sendData } from './api.js';
 import { showSuccessMessage, showErrorMessage } from './messages.js';
 
@@ -11,9 +12,6 @@ const SENDING_TEXT = 'Отправка...';
 
 const form = document.querySelector('.img-upload__form');
 const fileInput = form.querySelector('.img-upload__input');
-const previewImage = form.querySelector('.img-upload__preview img');
-const effectPreviews = form.querySelectorAll('.effects__preview');
-const defaultImage = previewImage.getAttribute('src');
 const overlay = form.querySelector('.img-upload__overlay');
 const cancelButton = form.querySelector('.img-upload__cancel');
 const hashtagInput = form.querySelector('.text__hashtags');
@@ -57,20 +55,6 @@ const blockSubmitButton = () => {
 const unblockSubmitButton = () => {
   submitButton.disabled = false;
   submitButton.textContent = SUBMIT_TEXT;
-};
-
-let previewUrl = null;
-
-const setPreview = (file) => {
-  if (previewUrl) {
-    URL.revokeObjectURL(previewUrl);
-  }
-
-  previewUrl = file ? URL.createObjectURL(file) : null;
-  previewImage.src = previewUrl || defaultImage;
-  effectPreviews.forEach((preview) => {
-    preview.style.backgroundImage = previewUrl ? `url("${previewUrl}")` : '';
-  });
 };
 
 const resetFormState = () => {
