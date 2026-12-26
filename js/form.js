@@ -1,3 +1,4 @@
+import { isEscapeKey } from './utils.js';
 import { resetScale } from './scale.js';
 import { resetEffects } from './effects.js';
 import { setPreview } from './upload.js';
@@ -35,7 +36,7 @@ const validateHashtagsFormat = (value) =>
 const validateHashtagsCount = (value) =>
   getHashtags(value).length <= MAX_HASHTAGS;
 
-const validateHashtagsUnique = (value) => {
+const validateHashtagUniqueness = (value) => {
   const hashtags = getHashtags(value).map((hashtag) => hashtag.toLowerCase());
   return new Set(hashtags).size === hashtags.length;
 };
@@ -44,7 +45,7 @@ const validateDescription = (value) => value.length <= MAX_COMMENT_LENGTH;
 
 pristine.addValidator(hashtagInput, validateHashtagsFormat, 'Хэш-тег начинается с #, состоит из букв и цифр и не длиннее 20 символов', 3, true);
 pristine.addValidator(hashtagInput, validateHashtagsCount, `Нельзя указать больше ${MAX_HASHTAGS} хэш-тегов`, 2, true);
-pristine.addValidator(hashtagInput, validateHashtagsUnique, 'Хэш-теги не должны повторяться', 1, true);
+pristine.addValidator(hashtagInput, validateHashtagUniqueness, 'Хэш-теги не должны повторяться', 1, true);
 pristine.addValidator(descriptionInput, validateDescription, `Комментарий не длиннее ${MAX_COMMENT_LENGTH} символов`);
 
 const blockSubmitButton = () => {
@@ -59,7 +60,6 @@ const unblockSubmitButton = () => {
 
 const resetFormState = () => {
   form.reset();
-  fileInput.value = '';
   setPreview();
   pristine.reset();
   resetScale();
@@ -80,19 +80,19 @@ const openForm = () => {
 };
 
 function onDocumentKeydown(evt) {
-  if (evt.key === 'Escape') {
+  if (isEscapeKey(evt)) {
     evt.preventDefault();
     closeForm();
   }
 }
 
-function onTextFieldKeydown(evt) {
-  if (evt.key === 'Escape') {
+const onTextFieldKeydown = (evt) => {
+  if (isEscapeKey(evt)) {
     evt.stopPropagation();
   }
-}
+};
 
-function onFileInputChange() {
+const onFileInputChange = () => {
   const file = fileInput.files[0];
   if (!file) {
     return;
@@ -100,14 +100,14 @@ function onFileInputChange() {
 
   setPreview(file);
   openForm();
-}
+};
 
-function onCancelButtonClick(evt) {
+const onCancelButtonClick = (evt) => {
   evt.preventDefault();
   closeForm();
-}
+};
 
-function onFormSubmit(evt) {
+const onFormSubmit = (evt) => {
   evt.preventDefault();
 
   if (submitButton.disabled || !pristine.validate()) {
@@ -129,7 +129,7 @@ function onFormSubmit(evt) {
     .finally(() => {
       unblockSubmitButton();
     });
-}
+};
 
 fileInput.addEventListener('change', onFileInputChange);
 cancelButton.addEventListener('click', onCancelButtonClick);

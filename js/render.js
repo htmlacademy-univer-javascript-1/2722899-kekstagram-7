@@ -12,15 +12,14 @@ const createPicture = (photo, onPictureClick) => {
   image.src = url;
   image.alt = description;
   picture.querySelector('.picture__likes').textContent = likes;
-  picture.querySelector('.picture__comments').textContent = Array.isArray(comments)
-    ? comments.length
-    : comments;
+  picture.querySelector('.picture__comments').textContent = comments.length;
 
-  picture.addEventListener('click', (evt) => {
+  const onThumbnailClick = (evt) => {
     evt.preventDefault();
     onPictureClick(photo);
-  });
+  };
 
+  picture.addEventListener('click', onThumbnailClick);
   return picture;
 };
 

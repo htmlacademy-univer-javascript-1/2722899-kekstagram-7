@@ -1,4 +1,7 @@
+import { isEscapeKey } from './utils.js';
+
 const COMMENTS_STEP = 5;
+const AVATAR_SIZE = 35;
 
 const bigPicture = document.querySelector('.big-picture');
 const bigPictureImage = bigPicture.querySelector('.big-picture__img img');
@@ -6,6 +9,8 @@ const likesCount = bigPicture.querySelector('.likes-count');
 const commentsList = bigPicture.querySelector('.social__comments');
 const caption = bigPicture.querySelector('.social__caption');
 const commentCounter = bigPicture.querySelector('.social__comment-count');
+const shownCommentsCount = commentCounter.querySelector('.social__comment-shown-count');
+const totalCommentsCount = commentCounter.querySelector('.social__comment-total-count');
 const commentsLoader = bigPicture.querySelector('.comments-loader');
 const closeButton = bigPicture.querySelector('.big-picture__cancel');
 
@@ -20,8 +25,8 @@ const createComment = ({ avatar, name, message }) => {
   picture.classList.add('social__picture');
   picture.src = avatar;
   picture.alt = name;
-  picture.width = 35;
-  picture.height = 35;
+  picture.width = AVATAR_SIZE;
+  picture.height = AVATAR_SIZE;
 
   const text = document.createElement('p');
   text.classList.add('social__text');
@@ -32,7 +37,8 @@ const createComment = ({ avatar, name, message }) => {
 };
 
 const updateCounter = () => {
-  commentCounter.innerHTML = `${shownCount} из <span class="comments-count">${currentComments.length}</span> комментариев`;
+  shownCommentsCount.textContent = shownCount;
+  totalCommentsCount.textContent = currentComments.length;
   commentsLoader.classList.toggle('hidden', shownCount >= currentComments.length);
 };
 
@@ -54,18 +60,10 @@ const closeBigPicture = () => {
 };
 
 function onDocumentKeydown(evt) {
-  if (evt.key === 'Escape') {
+  if (isEscapeKey(evt)) {
     evt.preventDefault();
     closeBigPicture();
   }
-}
-
-function onCloseBigPictureClick() {
-  closeBigPicture();
-}
-
-function onCommentsLoaderClick() {
-  renderNextComments();
 }
 
 export const openBigPicture = ({ url, description, likes, comments }) => {
@@ -76,7 +74,7 @@ export const openBigPicture = ({ url, description, likes, comments }) => {
 
   currentComments = comments;
   shownCount = 0;
-  commentsList.innerHTML = '';
+  commentsList.textContent = '';
   commentCounter.classList.remove('hidden');
   renderNextComments();
 
@@ -85,5 +83,8 @@ export const openBigPicture = ({ url, description, likes, comments }) => {
   document.addEventListener('keydown', onDocumentKeydown);
 };
 
-closeButton.addEventListener('click', onCloseBigPictureClick);
+const onCloseButtonClick = () => closeBigPicture();
+const onCommentsLoaderClick = () => renderNextComments();
+
+closeButton.addEventListener('click', onCloseButtonClick);
 commentsLoader.addEventListener('click', onCommentsLoaderClick);

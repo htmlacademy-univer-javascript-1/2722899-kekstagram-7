@@ -1,4 +1,4 @@
-const previewImage = document.querySelector('.img-upload__preview img');
+export const previewImage = document.querySelector('.img-upload__preview img');
 const effectPreviews = document.querySelectorAll('.effects__preview');
 const defaultImage = previewImage.getAttribute('src');
 
