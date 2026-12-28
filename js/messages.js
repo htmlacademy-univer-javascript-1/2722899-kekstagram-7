@@ -1,34 +1,39 @@
+import { isEscapeKey } from './utils.js';
+
 const successTemplate = document.querySelector('#success').content;
 const errorTemplate = document.querySelector('#error').content;
 
-const showMessage = (template, title, buttonText) => {
+const showMessage = (template, isLoadError = false) => {
   const message = template.firstElementChild.cloneNode(true);
   const button = message.querySelector('button');
 
-  if (title) {
-    message.querySelector('h2').textContent = title;
-    button.textContent = buttonText;
+  if (isLoadError) {
+    message.classList.add('data-error');
+    message.querySelector('h2').textContent = 'Не удалось загрузить фотографии. Обновите страницу.';
+    button.textContent = 'Закрыть';
   }
 
   const closeMessage = () => {
     message.remove();
-    document.removeEventListener('keydown', onEscKeydown, true);
+    document.removeEventListener('keydown', onDocumentKeydown, true);
   };
 
-  function onEscKeydown(evt) {
-    if (evt.key === 'Escape') {
+  function onDocumentKeydown(evt) {
+    if (isEscapeKey(evt)) {
       evt.preventDefault();
       evt.stopPropagation();
       closeMessage();
     }
   }
 
-  message.addEventListener('click', (evt) => {
+  const onMessageClick = (evt) => {
     if (evt.target === message || evt.target === button) {
       closeMessage();
     }
-  });
-  document.addEventListener('keydown', onEscKeydown, true);
+  };
+
+  message.addEventListener('click', onMessageClick);
+  document.addEventListener('keydown', onDocumentKeydown, true);
   document.body.append(message);
   button.focus();
 };
@@ -37,4 +42,4 @@ export const showSuccessMessage = () => showMessage(successTemplate);
 
 export const showErrorMessage = () => showMessage(errorTemplate);
 
-export const showLoadErrorMessage = () => showMessage(errorTemplate, 'Не удалось загрузить фотографии. Обновите страницу.', 'Закрыть');
+export const showLoadErrorMessage = () => showMessage(errorTemplate, true);

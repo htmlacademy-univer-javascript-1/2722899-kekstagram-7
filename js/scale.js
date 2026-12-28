@@ -1,27 +1,29 @@
+import { previewImage } from './upload.js';
+
 const SCALE_STEP = 25;
 const SCALE_MIN = 25;
 const SCALE_MAX = 100;
-const SCALE_DEFAULT = 100;
+const SCALE_DEFAULT = SCALE_MAX;
+const PERCENT_BASE = 100;
 
 const smallerButton = document.querySelector('.scale__control--smaller');
 const biggerButton = document.querySelector('.scale__control--bigger');
 const scaleInput = document.querySelector('.scale__control--value');
-const previewImage = document.querySelector('.img-upload__preview img');
 
 const setScale = (value) => {
   scaleInput.value = `${value}%`;
-  previewImage.style.transform = `scale(${value / 100})`;
+  previewImage.style.transform = `scale(${value / PERCENT_BASE})`;
 };
 
 const getScale = () => parseInt(scaleInput.value, 10);
 
-function onSmallerButtonClick() {
+const onSmallerButtonClick = () => {
   setScale(Math.max(getScale() - SCALE_STEP, SCALE_MIN));
-}
+};
 
-function onBiggerButtonClick() {
+const onBiggerButtonClick = () => {
   setScale(Math.min(getScale() + SCALE_STEP, SCALE_MAX));
-}
+};
 
 export const resetScale = () => setScale(SCALE_DEFAULT);
 

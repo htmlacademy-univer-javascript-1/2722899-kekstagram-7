@@ -5,10 +5,8 @@ import { initFilters } from './filters.js';
 import { showLoadErrorMessage } from './messages.js';
 import './form.js';
 
+const showPhotos = initFilters((photos) => renderPictures(photos, openBigPicture));
+
 getData()
-  .then((photos) => {
-    const showPictures = (pictures) => renderPictures(pictures, openBigPicture);
-    showPictures(photos);
-    initFilters(photos, showPictures);
-  })
+  .then(showPhotos)
   .catch(showLoadErrorMessage);
